@@ -41,12 +41,23 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends rpm fakeroot xvfb xauth
+          sudo apt-get install -y --no-install-recommends rpm fakeroot zip xvfb xauth
       - run: npm ci
       - run: node scripts/release.mjs prepare
       - run: npm run typecheck
       - run: node --import tsx --test test/launch.test.ts test/project-metadata.test.ts tools/publication.test.mjs tools/release.test.mjs
       - run: npm run make
+        if: runner.os != 'Windows'
+      - name: Package the Windows app and make the per-user installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+          npm run package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/windows-installer.mjs
       - name: Verify the packages and collect the installers
         run: node scripts/release.mjs collect
       - name: Install the Linux package and open Settings

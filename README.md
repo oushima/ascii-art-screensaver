@@ -9,12 +9,29 @@
 <p align="center">Made by <a href="https://www.instagram.com/cameradesuyo/">@cameradesuyo</a> on Instagram</p>
 
 <p align="center">
-  <a href="#run-locally">Quick start</a> &nbsp;·&nbsp;
+  <a href="#downloads"><strong>Downloads</strong></a> &nbsp;·&nbsp;
   <a href="#the-four-flying-dragons">Flying dragons</a> &nbsp;·&nbsp;
   <a href="#ocean-and-sky">Ocean and sky</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">User guide</a> &nbsp;·&nbsp;
   <a href="#using-the-art">Using the art</a>
 </p>
+
+## Downloads
+
+Choose your computer below to download the latest installer. No build tools are needed.
+
+| Platform | Download |
+| :--- | :--- |
+| **macOS** | [Apple silicon](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-macos-arm64.dmg) · [Intel](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-macos-x64.dmg) |
+| **Windows** | [64-bit installer](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-windows-x64.exe) |
+| **Ubuntu, Debian, Mint** | [DEB · x64](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-linux-x64.deb) · [DEB · ARM64](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-linux-arm64.deb) |
+| **Fedora and RPM-based Linux** | [RPM · x64](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-linux-x64.rpm) · [RPM · ARM64](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/ascii-art-screensaver-linux-arm64.rpm) |
+
+Open **Screensaver** after installing. Choose a scene and click **Preview**. The app lives in the menu bar or system tray.
+
+macOS and Windows may show an unverified publisher warning. See the [installation guide](docs/guide.md#install-and-run) for details.
+
+[Release notes](https://github.com/oushima/ascii-art-screensaver/releases/latest) &nbsp;·&nbsp; [SHA-256 checksums](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/SHA256SUMS.txt) &nbsp;·&nbsp; [Build from source](#run-locally)
 
 <p align="center">
   <a href="docs/zodiac.mp4?raw=true">

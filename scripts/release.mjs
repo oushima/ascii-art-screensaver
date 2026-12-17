@@ -69,9 +69,11 @@ function collect() {
       const field = key => run('dpkg-deb', ['-f', file, key]);
       assert.equal(field('Version').split('-')[0], version);
       assert.equal(field('Architecture'), arch === 'x64' ? 'amd64' : 'arm64');
+      assert.match(field('Depends'), /libasound2t64 \| libasound2/);
     } else if (ext === 'rpm') {
       const info = run('rpm', ['-qp', '--qf', '%{VERSION} %{ARCH}', file]);
       assert.equal(info, version + ' ' + (arch === 'x64' ? 'x86_64' : 'aarch64'));
+      assert.match(run('rpm', ['-qpR', file]), /^alsa-lib$/m);
     } else {
       assert.match(file, /Setup\.exe$/i);
       assert.ok(statSync(join(app, 'screensaver.exe')).isFile());

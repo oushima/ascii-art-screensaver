@@ -44,7 +44,13 @@ module.exports = {
     { name: '@electron-forge/maker-zip', platforms: ['darwin', 'linux', 'win32'] },
     { name: '@electron-forge/maker-dmg', config: { format: 'ULFO' }, platforms: ['darwin'] },
     { name: '@electron-forge/maker-squirrel', config: { name: 'Screensaver', setupIcon: 'assets/icons/icon.ico' }, platforms: ['win32'] },
-    { name: '@electron-forge/maker-deb', config: { options: { ...linux, maintainer: 'oushima <27223330+oushima@users.noreply.github.com>' } }, platforms: ['linux'] },
-    { name: '@electron-forge/maker-rpm', config: { options: { ...linux, license: 'LicenseRef-ASCII-Art-Screensaver-1.0' } }, platforms: ['linux'] },
+    // KEEP: both Fedora installs failed to load libasound.so.2 without ALSA.
+    // Require it even when suggested packages are skipped (tools/release.test.mjs).
+    { name: '@electron-forge/maker-deb', config: { options: {
+      ...linux, depends: ['libasound2t64 | libasound2'], maintainer: 'oushima <27223330+oushima@users.noreply.github.com>',
+    } }, platforms: ['linux'] },
+    { name: '@electron-forge/maker-rpm', config: { options: {
+      ...linux, requires: ['alsa-lib'], license: 'LicenseRef-ASCII-Art-Screensaver-1.0',
+    } }, platforms: ['linux'] },
   ],
 };

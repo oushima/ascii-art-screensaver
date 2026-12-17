@@ -85,6 +85,16 @@ Use comma-separated IDs to audit a batch of scenes. `capture` runs TypeScript an
 
 ## Install and run
 
+Pick an [installer for your computer](../README.md#downloads). The built-in scenes run without Node.js, npm or FFmpeg. Only [importing your own media](#import-a-file-as-ascii) needs FFmpeg.
+
+- **macOS** — Choose Apple silicon for a Mac with an M-series chip, or Intel for an Intel Mac. Open the DMG, drag **Screensaver** to **Applications**, eject the disk image and open the app. The app has an ad hoc signature and has not been notarized by Apple. macOS may block it on first launch. Read [Apple’s guidance for downloaded apps](https://support.apple.com/en-us/102445).
+- **Windows** — On a 64-bit Intel or AMD PC, run the EXE installer. Open **Screensaver** from the Start menu. This installer has no publisher certificate. [Microsoft SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) may show an unrecognized app warning.
+- **Linux** — Open the DEB or RPM in your system’s software installer. Choose x64 for Intel or AMD and ARM64 for 64-bit Arm. On an X11 desktop, launch **Screensaver** from the applications menu or run `ascii-art-screensaver`. A tray extension may be needed on GNOME.
+
+Use the [checksums](https://github.com/oushima/ascii-art-screensaver/releases/latest/download/SHA256SUMS.txt) from the same release as your download. Stop if the hash differs. Keep system security protections enabled.
+
+### Build from source
+
 Use Node.js 24 and npm. The [credit guide](attribution.md) explains how to share recordings and adaptations.
 
 ```sh
@@ -93,6 +103,7 @@ npm run start          # build and run (opens Settings; the saver starts after t
 npm run make           # installers for the current platform (Forge)
 npm run check:credit   # verify the required notices in the project
 node --test tools/publication.test.mjs  # check ignore rules and source links in a Git checkout
+node --test tools/release.test.mjs       # check installer names and release configuration
 npm test               # unit tests
 ```
 
@@ -109,11 +120,17 @@ node --import tsx tools/still.mts dragon 24 190 106 out.png    # one frame of a 
 - **macOS** – menu bar app (no Dock icon). Set the system screen saver to a longer time than
   "Start after" here, or to "Never". "Require my password" uses the display sleep + the system
   password setting.
-- **Windows** – `npm run make` produces a Squirrel installer. To use it as a system screensaver,
-  copy `screensaver.exe` to `C:\Windows\System32\Screensaver.scr` (or right-click an `.scr` copy, Install).
-  The `/s`, `/c` and `/p` arguments are handled.
+- **Windows** – The tray app runs its own idle timer. Keep the executable with its installed resources.
 - **Linux** – tray app with an XDG autostart entry (enable "Start when I sign in"). Linux has no
   universal screensaver API, so the app runs its own idle timer.
+
+### Publish a release
+
+Run **Build installers** from the Actions tab to test a branch without publishing. To distribute a new version, publish a GitHub release from a numeric tag such as `v1.0.1`. The workflow uses the tag for the packaged app version, builds five platform and architecture combinations, and attaches seven installers and `SHA256SUMS.txt` after the checks pass. The README follows the latest stable release.
+
+For a local release build, use `npm run make` on macOS and Linux. The Linux builders need `rpm`, `fakeroot` and `zip`. On Windows x64, install NSIS 3, run `npm run package`, then run `node scripts/windows-installer.mjs`. On each platform, `node scripts/release.mjs collect` verifies the packaged notices and puts the installers in `out/release` with the names used in the README.
+
+For a release prepared offline, attach the full set and its checksum file to the draft before publishing. The workflow skips builds when the checksum file is already present. Keep the separate `license-v1.0` tag pointing at the original terms.
 
 ## Computer use (Claude and Codex)
 
