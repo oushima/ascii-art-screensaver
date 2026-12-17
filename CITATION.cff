@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 type: software
 title: ASCII Art Screensaver
+version: 1.0.0
 message: "Made by @cameradesuyo on Instagram"
 authors:
   - name: "@cameradesuyo on Instagram"

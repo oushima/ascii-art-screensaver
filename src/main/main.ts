@@ -2,6 +2,9 @@ import { app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, native
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { appArguments, squirrelAction } from './launch.js';
 import { Settings, bool, defOf, num, str, usesImportedMedia } from '../shared/settings.js';
 import { MEDIA_AUDIO_SCHEME, MEDIA_SCENE, type MediaImportResult, type MediaInfo } from '../shared/media.js';
 import { MEDIA_FPS, MediaArchive } from '../media/archive.js';
@@ -15,7 +18,8 @@ import { displayKeptAwake, displayOff, lockScreen, setAutostart } from './system
 
 protocol.registerSchemesAsPrivileged([{ scheme: MEDIA_AUDIO_SCHEME, privileges: { standard: true, secure: true, stream: true } }]);
 
-const argv = process.argv.slice(2);
+const argv = appArguments(process.argv, app.isPackaged);
+const installer = process.platform === 'win32' && app.isPackaged ? squirrelAction(argv[0], process.execPath) : undefined;
 const flag = (f: string) => argv.some((a) => a.toLowerCase() === f);
 // Windows screensaver contract: /s run, /c configure, /p <hwnd> preview (ignored).
 const winRun = flag('/s') || flag('-s');
@@ -44,8 +48,8 @@ const probe = flag('--probe'); // a small window with the production flags and t
 const isolated = !!(dev || settingsShot || captureIds || probe);
 if (isolated) app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'screensaver-dev-')));
 
-if (winPreview) app.exit(0);
-if (!isolated && !app.requestSingleInstanceLock({ argv })) app.exit(0);
+if (winPreview || installer === 'quit') app.exit(0);
+if (!isolated && !installer && !app.requestSingleInstanceLock({ argv })) app.exit(0);
 
 let store: Store;
 let saver: SaverSession;
@@ -213,7 +217,7 @@ function applyPatch(p: Partial<Settings>): Settings {
   return s;
 }
 function afterChange(s: Settings, keys: string[], wasMedia: boolean) {
-  if (keys.includes('launchAtLogin') || keys.length === 0) setAutostart(bool(s, 'launchAtLogin'));
+  if (!isolated && (keys.includes('launchAtLogin') || keys.length === 0)) setAutostart(bool(s, 'launchAtLogin'));
   saver.broadcast('settings:changed', s);
   const session = sessionSettings(s);
   if (active && wasMedia !== usesImportedMedia(session)) {
@@ -264,6 +268,13 @@ async function chooseMedia(window: BrowserWindow): Promise<MediaImportResult> {
 }
 
 const ready = app.whenReady().then(async () => {
+  if (installer) {
+    if (installer !== 'quit') {
+      await promisify(execFile)(installer.updater, installer.args, { windowsHide: true, timeout: 10_000 });
+    }
+    app.quit();
+    return;
+  }
   if (process.platform === 'darwin') { app.setActivationPolicy('accessory'); app.dock?.hide(); }
   store = new Store();
   mediaPath = path.join(app.getPath('userData'), 'media', 'screensaver.ascii');
@@ -346,7 +357,7 @@ const ready = app.whenReady().then(async () => {
   screen.on('display-removed', relayout);
   nativeTheme.on('updated', () => { if (tray && process.platform !== 'darwin') tray.setImage(trayImage()); });
 
-  setAutostart(bool(S(), 'launchAtLogin'));
+  if (!isolated) setAutostart(bool(S(), 'launchAtLogin'));
   updateTray();
   rescheduleTicker();
   if (showSettings || (!startNow && !dev && !argv.includes('--background'))) openSettings();

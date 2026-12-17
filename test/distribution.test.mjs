@@ -14,6 +14,19 @@ const require = createRequire(import.meta.url);
 const forge = require('../forge.config.cjs');
 const from = site => createRequire(new URL('node_modules/' + site, root));
 
+test('installer metadata refers to the shipped executable, repository and release version', () => {
+  const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+  const lock = JSON.parse(readFileSync(new URL('package-lock.json', root), 'utf8'));
+  assert.equal(pkg.version, lock.version);
+  assert.equal(pkg.version, lock.packages[''].version);
+  assert.equal(pkg.homepage, 'https://github.com/oushima/ascii-art-screensaver');
+  assert.ok(pkg.author.name);
+  for (const kind of ['deb', 'rpm']) {
+    const maker = forge.makers.find(m => m.name === '@electron-forge/maker-' + kind);
+    assert.equal(maker.config.options.bin, forge.packagerConfig.executableName);
+  }
+});
+
 test('credit and license survive the package filters and broken notices stop the build', () => {
   checkCredit();
   for (const file of ['LICENSE', 'CREDIT.txt']) {

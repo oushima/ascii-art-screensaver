@@ -1,7 +1,13 @@
 {
   "name": "ascii-art-screensaver",
   "productName": "Screensaver",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "author": {
+    "name": "@cameradesuyo on Instagram",
+    "url": "https://www.instagram.com/cameradesuyo/"
+  },
+  "homepage": "https://github.com/oushima/ascii-art-screensaver",
+  "repository": "github:oushima/ascii-art-screensaver",
   "description": "An ASCII art screensaver for macOS, Windows and Linux. Animated dragons, Chinese zodiac animals and landscapes span multiple displays.",
   "main": "dist/main/main.js",
   "private": true,

@@ -1,0 +1,95 @@
+name: Build installers
+
+on:
+  release:
+    types: [published]
+  # Test the selected ref without publishing anything.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # A draft can already have a complete, verified set of installers.
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.release.assets.*.name, 'SHA256SUMS.txt')
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos, arch: arm64, runner: macos-15 }
+          - { os: macos, arch: x64, runner: macos-15-intel }
+          - { os: windows, arch: x64, runner: windows-2025 }
+          - { os: linux, arch: x64, runner: ubuntu-24.04 }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rpm fakeroot xvfb xauth
+      - run: npm ci
+      - run: node scripts/release.mjs prepare
+      - run: npm run typecheck
+      - run: node --import tsx --test test/launch.test.ts test/project-metadata.test.ts tools/publication.test.mjs tools/release.test.mjs
+      - run: npm run make
+      - name: Verify the packages and collect the installers
+        run: node scripts/release.mjs collect
+      - name: Install the Linux package and open Settings
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./out/release/*.deb
+          xvfb-run -a node scripts/release.mjs smoke
+      - name: Open Settings from the packaged app
+        if: runner.os != 'Linux'
+        run: node scripts/release.mjs smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-${{ matrix.os }}-${{ matrix.arch }}
+          path: out/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    name: Attach verified installers
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: installers
+      - name: Verify all seven names and upload the checksum list last
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          files=(ascii-art-screensaver-{macos-{arm64,x64}.dmg,windows-x64.exe,linux-{arm64,x64}.{deb,rpm}})
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
