@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src screensaver-media:" />
+    <title>Screensaver</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none; user-select: none; -webkit-user-select: none; }
+      canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+      #clock { position: fixed; transform: translate(-50%,-50%); color: #fff; font: 200 5vh -apple-system, 'Segoe UI', system-ui, sans-serif; display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="clock"></div>
+    <script src="./saver.js"></script>
+  </body>
+</html>

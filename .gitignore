@@ -1,0 +1,98 @@
+# dependencies and build output
+node_modules/
+dist/
+out/
+/build/
+coverage/
+*.tsbuildinfo
+
+# packaging
+*.dmg
+*.exe
+*.deb
+*.rpm
+*.AppImage
+*.zip
+*.tar.gz
+*.tgz
+*.bundle
+
+# generated / scratch
+.cache/
+.npm/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+tmp/
+*.log
+*.cpuprofile
+*.heapsnapshot
+*.heapprofile
+*.trace
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# editors
+.vscode/
+.idea/
+*.swp
+
+# Local credentials, signing files and package registry settings
+.env
+.env.*
+.envrc
+.npmrc
+.netrc
+.pypirc
+.git-credentials
+.ssh/
+.aws/
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+*.key
+
+# third-party source kept only for reference while porting (not redistributed here)
+upstream/
+ascii-src/
+
+# Local assistant settings, worktrees and handoffs
+.claude/
+.codex/
+HANDOFF.md
+reports/private/
+
+# Capture, scoring and profiling output from local runs
+/audit/
+/evidence/
+/scene-audit/
+captures/
+judging/
+capture.json
+votes.jsonl
+review.template.json
+*.png.blank
+*-montage.png
+*-t[0-9]*.png
+t[0-9]*-w[0-9]*.png
+
+# Local exports at the project root. Gallery files live under docs/.
+/*.png
+/*.webp
+/*.mp4
+/*.mov
+/*.gif
+*.mp4_original
+*.webp_original

@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Screensaver Settings</title>
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav id="nav" aria-label="Settings sections"></nav>
+      <main>
+        <header class="drag"><h1 id="title"></h1></header>
+        <div id="banner" hidden></div>
+        <div id="content"></div>
+        <footer>
+          <button id="preview" class="primary">Preview</button>
+          <button id="reset">Restore defaults</button>
+          <span id="credit">Made by <a href="https://www.instagram.com/cameradesuyo/" target="_blank" rel="noopener noreferrer">@cameradesuyo</a> on Instagram</span>
+          <span id="ver"></span>
+        </footer>
+      </main>
+    </div>
+    <script src="./settings.js"></script>
+  </body>
+</html>

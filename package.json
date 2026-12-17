@@ -1,0 +1,61 @@
+{
+  "name": "ascii-art-screensaver",
+  "productName": "Screensaver",
+  "version": "0.1.0",
+  "description": "An ASCII art screensaver for macOS, Windows and Linux. Animated dragons, Chinese zodiac animals and landscapes span multiple displays.",
+  "main": "dist/main/main.js",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "check:credit": "node scripts/check-credit.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch & electron . --dev",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts test/*.test.mjs",
+    "ascii:quality": "node --import tsx tools/blind/ascii_quality.mts",
+    "package": "npm run build && electron-forge package",
+    "make": "npm run build && electron-forge make",
+    "credit:video": "node scripts/credit-video.mjs"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^8.1.1",
+    "@electron-forge/maker-deb": "^8.1.1",
+    "@electron-forge/maker-dmg": "^8.1.1",
+    "@electron-forge/maker-rpm": "^8.1.1",
+    "@electron-forge/maker-squirrel": "^8.1.1",
+    "@electron-forge/maker-zip": "^8.1.1",
+    "@types/node": "^26.6.6",
+    "electron": "^45.4.1",
+    "esbuild": "^0.28.2",
+    "glob": "^14.0.9",
+    "image-size": "^2.4.0",
+    "rimraf": "^6.1.5",
+    "sharp": "^0.35.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "node-gyp": {
+      "tar": "^8.1.9"
+    },
+    "@electron/asar@3": "^4.3.4",
+    "glob@7": "^14.0.9",
+    "appdmg": {
+      "image-size": "^2.4.0"
+    },
+    "temp": {
+      "rimraf": "^6.1.5"
+    }
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "allowScripts": {
+    "electron-winstaller": true,
+    "esbuild": true,
+    "fs-xattr": true,
+    "macos-alias": true,
+    "fsevents": false
+  }
+}

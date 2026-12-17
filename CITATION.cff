@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+type: software
+title: ASCII Art Screensaver
+message: "Made by @cameradesuyo on Instagram"
+authors:
+  - name: "@cameradesuyo on Instagram"
+    website: "https://www.instagram.com/cameradesuyo/"
+repository-code: "https://github.com/oushima/ascii-art-screensaver"
+license-url: "https://github.com/oushima/ascii-art-screensaver/blob/license-v1.0/LICENSE"
